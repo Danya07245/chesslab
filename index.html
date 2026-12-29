@@ -113,7 +113,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 /* ChessLab — дизайн для смартфонов */
 :root{
  --bg:#121417;--card:#1B1E24;--base:#15181d;--stroke:#2a2e36;--line:#30343c;
- --text:#f6f8fa;--muted:#a1aab7;--dim:#8993a2;--mint:#10B981;--light:#36dba4;
+ --text:#E5E7EB;--muted:#a1aab7;--dim:#8993a2;--mint:#10B981;--light:#36dba4;
  --gold:#F59E0B;--honey:#ffba42;--danger:#ff8887;--radius:20px;
  --pad:clamp(14px,4.18vw,21px);--gap:14px;--nav:70px;
  --safe:max(env(safe-area-inset-bottom,0px),4px);
@@ -124,6 +124,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;min-height:100dvh;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none;font-size:1rem;line-height:1.45}
+html,body,#screen,.stack,.dashboard,.game-list,.chart-list,.tagselect,.lab-moves,.lab-comment,dialog,textarea,pre{
+ scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
+}
 body:has(dialog[open]){overflow:hidden}
 button,a,input,textarea,select{touch-action:manipulation;font:inherit;color:inherit}
 button{border:0;padding:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-align:center;line-height:1.35;transition:background-color .16s,color .16s,transform .14s,opacity .2s}
@@ -171,11 +174,12 @@ svg{display:block;flex-shrink:0;overflow:visible}
 .iconbtn.add{color:var(--light);background:#10b9811a;width:34px;height:34px;border-radius:11px}
 .iconbtn.danger,.danger{color:var(--danger)}
 #screen{outline:none}
-#screen.enter{animation:arrive .23s ease-out}
-@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#screen .enter{animation:arrive .25s cubic-bezier(.19,.82,.25,1)}
+@keyframes arrive{from{opacity:.5;transform:translate3d(0,7px,0)}to{opacity:1;transform:translateZ(0)}}
+@keyframes reveal{from{opacity:.57}to{opacity:1}}
 .stack,.dashboard,.column,.formstack,.twocol,.journal{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
 .stack>.card,.dashboard>.card,.column>.card{flex-shrink:0}
-.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--stroke);padding:18px;min-width:0}
+.card{transform:translateZ(0);background:var(--card);border-radius:var(--radius);border:1px solid var(--stroke);padding:18px;min-width:0}
 .muted,.sub{color:var(--muted)}
 .sub{font-size:.864rem;line-height:1.5;letter-spacing:-.008em}
 .small{font-size:.78rem;color:var(--muted)}
@@ -191,7 +195,7 @@ svg{display:block;flex-shrink:0;overflow:visible}
 .rule{height:1px;background:var(--line);margin:15px 0}
 .btn{min-height:47px;padding:12px 14px;border-radius:13px;font-size:.918rem;letter-spacing:-.018em;line-height:1.45;gap:9px}
 .primary{background:var(--mint);color:#051d16}
-.secondary{background:#272c34;color:#f1f3f7;border:1px solid #353a43}
+.secondary{background:#272c34;color:var(--text);border:1px solid #353a43}
 .subtle{background:#10b98118;color:var(--light);border:1px solid #10b98129}
 .destructive{background:#f97d7d;color:#2e0a11}
 .full{width:100%}
@@ -207,6 +211,17 @@ nav{z-index:9;position:fixed;bottom:0;left:0;right:0;padding-bottom:var(--safe);
 .warning{padding:11px;background:#382b19;border:1px solid #76552a;color:#ffce78;border-radius:12px;font-size:.86rem;margin-bottom:12px}
 /* Рейтинг и путь к FM */
 .rating{padding:14px 16px 17px;position:relative;background:linear-gradient(166deg,#1e2229 0%,var(--card) 52%)}
+.platforms{display:grid;grid-template-columns:1fr 1fr;position:relative;margin:-7px 0 12px;border-bottom:1px solid var(--line)}
+.platforms button{min-height:42px;border-radius:9px;color:var(--muted);font-size:.91rem;letter-spacing:-.017em;transition:color .18s,transform .14s}
+.platforms button[aria-pressed=true]{color:var(--light)}
+.platforms::after{content:"";pointer-events:none;position:absolute;bottom:-1px;left:0;width:50%;height:2px;border-radius:4px;background:var(--mint);transform:translate3d(0,0,0);transition:transform .25s cubic-bezier(.2,.74,.24,1)}
+.platforms[data-site=lichess]::after{transform:translate3d(100%,0,0)}
+#rating-panel{display:flex;flex-direction:column;flex:1;min-width:0}
+.road-source{font-size:.77rem;color:var(--muted);margin-top:5px;line-height:1.45}
+.chart.first-rating{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;height:197px;text-align:center}
+.first-rating p{font-size:.9rem;color:var(--text);letter-spacing:-.01em}
+.first-mark{background:#10b98115;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;color:var(--light)}
+#rating-panel .rating-top,#rating-panel .chart{animation:reveal .21s ease-out}
 .segment{padding:4px;border-radius:14px;background:#12151a;display:grid;grid-template-columns:.96fr .85fr 1.28fr;gap:2px;margin:0 -3px}
 .segment button{min-height:36px;color:#aeb6c2;letter-spacing:-.015em;border-radius:10px;gap:6px;font-size:.866rem}
 .segment button[aria-pressed=true]{color:#082219;background:var(--mint);box-shadow:0 2px 5px #05090929}
@@ -329,7 +344,9 @@ pre{max-height:260px;overflow:auto;color:#d6dae1;padding:10px;background:var(--b
 .coachbox .sectionhead{margin:0}
 .coachbox .btn{font-size:.895rem}
 #notes{min-height:166px;line-height:1.55;font-size:1rem}
-#saved{font-size:.78rem;color:var(--light);flex-shrink:0}
+.nick-field{display:grid;gap:7px;margin:14px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pgn-status{color:var(--light);margin-top:-9px;overflow-wrap:anywhere}
+#nick-saved,#saved{font-size:.78rem;color:var(--light);flex-shrink:0}
 .settings button{min-height:48px;justify-content:flex-start;text-align:left;font-size:.947rem;letter-spacing:-.01em;gap:12px;font-weight:400;border-top:1px solid var(--line);width:100%}
 .settings button:first-child{border:0}
 .settings button .icon{color:var(--muted)}
@@ -341,9 +358,22 @@ pre{max-height:260px;overflow:auto;color:#d6dae1;padding:10px;background:var(--b
 .setup-status{color:var(--light);font-size:.85rem;display:flex;align-items:center;gap:7px}
 /* Формы */
 dialog{color:var(--text);background:var(--card);border:1px solid #313641;border-radius:24px 24px 0 0;margin:auto auto 0;width:min(100%,520px);max-width:100%;padding:0;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -15px 55px #0003}
-dialog[open]{animation:open-sheet .22s ease-out}
 dialog::backdrop{background:#06090cc2;backdrop-filter:blur(4px)}
-@keyframes open-sheet{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@supports (transition-behavior:allow-discrete){
+ dialog{opacity:0;transform:translate3d(0,15px,0);transition:opacity .15s,transform .19s cubic-bezier(.2,.8,.22,1),display .19s allow-discrete,overlay .19s allow-discrete}
+ dialog[open]{opacity:1;transform:translateZ(0)}
+ dialog:not([open]){pointer-events:none}
+ dialog::backdrop{opacity:0;transition:opacity .17s,display .17s allow-discrete,overlay .17s allow-discrete}
+ dialog[open]::backdrop{opacity:1}
+ @starting-style{
+  dialog[open]{opacity:0;transform:translate3d(0,20px,0)}
+  dialog[open]::backdrop{opacity:0}
+ }
+}
+@supports not (transition-behavior:allow-discrete){
+ dialog[open]{animation:open-sheet .23s ease-out}
+}
+@keyframes open-sheet{from{transform:translate3d(0,20px,0);opacity:0}to{transform:translateZ(0);opacity:1}}
 .sheet-head{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px 11px;background:var(--card);border-bottom:1px solid var(--line)}
 .sheet-head h2{font-size:1.18rem}
 .sheet-head .iconbtn{width:34px;height:34px}
@@ -507,7 +537,7 @@ input[type=color]{min-height:34px;width:38px;height:34px;padding:3px}
  .trophy{max-width:194px}
 }
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 /* Доска анализа */
 .lab{
@@ -852,7 +882,8 @@ input[type=color]{min-height:34px;width:38px;height:34px;padding:3px}
 'use strict';
 const BASE=self.registration.scope;
 const PREFIX='chesslab:'+BASE+':';
-const CACHE=PREFIX+'7772ce67a86c3d19';
+const CACHE_VERSION='v2';
+const CACHE=PREFIX+CACHE_VERSION+':0bc9fdc6a85030c1';
 const ENTRY=new URL('index.html',BASE).href;
 const FILES=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>new URL(path,BASE).href);
 const MODULE='https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.4.0/chess.min.js';
@@ -926,6 +957,8 @@ const sheet = $('#sheet');
 const KEY = 'chesslab.road-to-fm.v1';
 const CONTROLS = {rapid:'Рапид',blitz:'Блиц',classic:'Классика'};
 const LABELS = {rapid:'Rapid',blitz:'Blitz',classic:'Classic FIDE'};
+const PLATFORMS = {chess:'Chess.com / FIDE',lichess:'Lichess'};
+const DEFAULT_NICKS = 'Danya07245, Danya0724';
 const COLORS = {white:'Белые',black:'Чёрные'};
 const RESULTS = {win:'Победа',draw:'Ничья',loss:'Поражение'};
 const RESULT_COLOR = {win:'#36dba4',draw:'#a6b6d0',loss:'#ff8484'};
@@ -969,6 +1002,15 @@ const defaultCategories = () => [
  ['clean','Чистая игра (победа)','#36dba4','🏆']
 ].map(([id,name,color,emoji])=>({id,name,color,emoji,isPositive:id==='clean'}));
 
+// Ключ хранилища и исходные истории Chess.com / FIDE остаются прежними.
+// Заполняем только отсутствующие поля, в том числе у старых JSON-копий.
+function withPreferences(d){
+ if(!own(d,'platform'))d.platform='chess';
+ if(!own(d,'lichessMode'))d.lichessMode=d.mode;
+ if(!own(d,'lichessHistory'))d.lichessHistory={rapid:[],blitz:[],classic:[]};
+ if(!own(d,'nicknames'))d.nicknames=DEFAULT_NICKS;
+ return d;
+}
 function newDiary(){
  const d=today(),categories=defaultCategories();
  const tasks=['15 мин тактики без спешки','2 осмысленные партии','Разбор 1 поражения','10 мин английского'].map((name,i)=>({id:'t'+i,name}));
@@ -995,7 +1037,7 @@ function newDiary(){
   example(0,'rapid','white','win','Итальянская партия',['clean'],'Рассчитал оба шаха после взятия ферзя. Мат на d5 увидел до хода конём на e5.',
    '1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 4. Nc3 Bg4 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5#')
  ];
- return {version:1,mode:'rapid',history,categories,tasks,days,games,notes:'',tournament:{name:'Кубок города',date:shift(d,12),goal:'4 очка из 7',demo:true}};
+ return withPreferences({version:1,mode:'rapid',history,categories,tasks,days,games,notes:'',tournament:{name:'Кубок города',date:shift(d,12),goal:'4 очка из 7',demo:true}});
 }
 
 // Резервные копии проверяются целиком до записи в localStorage.
@@ -1011,13 +1053,20 @@ const validColor = c => str(c) && /^#[a-fA-F0-9]{6}$/.test(c);
 const validTag = t => named(t.name) && validColor(t.color) && str(t.emoji) && typeof t.isPositive==='boolean';
 const inSet = (set,key) => str(key) && own(set,key);
 const demoOK = o => !own(o,'demo') || typeof o.demo==='boolean';
+function validHistory(hist,original){
+ return record(hist)&&Object.keys(hist).length===3&&Object.keys(CONTROLS).every(key=>{
+  const h=hist[key];
+  return Array.isArray(h)&&(!original||(h[0]?.value===850&&!h[0].demo))&&
+   h.every(x=>record(x)&&goodDate(x.date)&&Number.isInteger(x.value)&&x.value>0&&x.value<=9999&&demoOK(x));
+ });
+}
 function validDiary(d){
- if(!record(d)||d.version!==1||!inSet(CONTROLS,d.mode)||!str(d.notes)||!record(d.days)||!record(d.history)||Object.keys(d.history).length!==3)return false;
+ if(!record(d)||d.version!==1||!inSet(CONTROLS,d.mode)||!str(d.notes)||!record(d.days)||!validHistory(d.history,true))return false;
+ if(own(d,'platform')&&!inSet(PLATFORMS,d.platform))return false;
+ if(own(d,'lichessMode')&&!inSet(CONTROLS,d.lichessMode))return false;
+ if(own(d,'lichessHistory')&&!validHistory(d.lichessHistory,false))return false;
+ if(own(d,'nicknames')&&!str(d.nicknames))return false;
  if(!rows(d.tasks,t=>named(t.name))||!rows(d.categories,validTag))return false;
- if(!Object.keys(CONTROLS).every(key=>{
-  const h=d.history[key];
-  return Array.isArray(h)&&h.length>0&&h[0].value===850&&!h[0].demo&&h.every(x=>record(x)&&goodDate(x.date)&&Number.isInteger(x.value)&&x.value>0&&x.value<=9999&&demoOK(x));
- }))return false;
  if(!Object.entries(d.days).every(([date,v])=>goodDate(date)&&record(v)&&idList(v.ids)&&idList(v.checked)&&v.checked.every(id=>v.ids.includes(id))&&(!own(v,'demoChecks')||idList(v.demoChecks))&&demoOK(v)))return false;
  if(!rows(d.games,g=>goodDate(g.date)&&inSet(CONTROLS,g.control)&&inSet(COLORS,g.color)&&inSet(RESULTS,g.result)&&str(g.opening)&&str(g.note)&&str(g.pgn)&&rows(g.tags,validTag)&&demoOK(g)))return false;
  const t=d.tournament;
@@ -1031,7 +1080,7 @@ function readDiary(){
  let raw;
  try{raw=localStorage.getItem(KEY)}catch{writeFailed=true;warn('Хранилище браузера недоступно. Перед закрытием скачай бэкап во вкладке «Тренеру».')}
  if(raw!==null && raw!==undefined){
-  try{const parsed=JSON.parse(raw);if(validDiary(parsed))return parsed}catch{}
+  try{const parsed=JSON.parse(raw);if(validDiary(parsed))return withPreferences(parsed)}catch{}
   storageBlocked=true;
   warn('Сохранённые данные не распознаны. Исходная запись сохранена без изменений. Загрузи исправный бэкап в разделе «Тренеру».');
  }
@@ -1083,12 +1132,16 @@ function errorStats(games){
  for(let i=0;i<100-sum && i<rem.length;i++)rem[i].pct++;
  return {list,total};
 }
-function ratingInfo(key=data.mode){
- const h=data.history[key],start=shift(today(),-6);
+const modeFor = (site=data.platform) => site==='lichess'?data.lichessMode:data.mode;
+const modeLabel = (key,site=data.platform) => site==='lichess'&&key==='classic'?'Classic':LABELS[key];
+const ratingsFor = site => site==='lichess'?data.lichessHistory:data.history;
+function ratingInfo(key=modeFor(),site=data.platform){
+ const h=ratingsFor(site)[key],start=shift(today(),-6);
+ if(!h.length)return {current:null,diff:0,week:[]};
  const base=[...h].reverse().find(e=>e.date<start) || h[0];
  const current=h[h.length-1].value;
  const week=h.filter(e=>e.date>=start&&e.date<=today());
- if(!week.length||week[0].date>start||base.date<start)week.unshift({date:start,value:base.value});
+ if(!week.length||base.date<start||(site==='chess'&&week[0].date>start))week.unshift({date:start,value:base.value});
  return {current,diff:current-base.value,week};
 }
 function dayRecord(){
@@ -1147,13 +1200,16 @@ function header(){
 function navigation(){
  $('#navigation').innerHTML=Object.entries(TABS).map(([id,title])=>'<button type="button" class="navbtn" data-tab="'+id+'"'+(active===id?' aria-current="page"':'')+'>'+ico(id)+title+'</button>').join('');
 }
+function scrollToTop(){
+ window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
 function switchTab(tab){
  if(!inSet(TABS,tab))return;
  if(sheet.open)closeSheet();
  const change=active!==tab;
  active=tab;
  render(change);
- window.scrollTo({top:0,behavior:'instant'});
+ scrollToTop();
 }
 window.switchTab=switchTab;
 // Доска анализа. Интерфейс движка одинаков для встроенной копии и модуля cdnjs.
@@ -1602,7 +1658,10 @@ return {Chess:de,validateFen:R,DEFAULT_POSITION:_};
   if(draft&&$('.lab-rights'))draft.expanded=!!$('.lab-rights').open;
   root.innerHTML=view();
   const moves=$('#lab-moves');
-  if(moves)moves.scrollTop=old;
+  if(moves&&old){
+   if(moves.scrollTo)moves.scrollTo({top:old,behavior:'instant'});
+   else moves.scrollTop=old;
+  }
   afterRender();
  }
  function selectSquare(sq){
@@ -1709,7 +1768,7 @@ return {Chess:de,validateFen:R,DEFAULT_POSITION:_};
   catch(e){draft.error=e.message;paint();$('.lab-invalid')?.scrollIntoView?.({block:'nearest'});return}
   if(fen===tree.at.fen){draft=null;paint()}
   else replace(makeTree(fen));
-  window.scrollTo({top:0,behavior:'instant'});
+  scrollToTop();
  }
  function openImport(raw='',feedback=''){
   openSheet('Вставить PGN / FEN',`<label class="field"><span>Партия или позиция</span>
@@ -1719,7 +1778,7 @@ return {Chess:de,validateFen:R,DEFAULT_POSITION:_};
    submit:form=>{
     let t;
     try{t=parse(form.get('chessText'))}catch(e){return e.message}
-    closeSheet();replace(t);window.scrollTo({top:0,behavior:'instant'});
+    closeSheet();replace(t);scrollToTop();
     toast(t.start.children.length?'Партия загружена':'Позиция загружена');
    }
   });
@@ -1734,7 +1793,7 @@ return {Chess:de,validateFen:R,DEFAULT_POSITION:_};
   let t;
   try{t=parse(raw)}catch(e){openImport(raw,e.message);return false}
   if(sheet.open)closeSheet();
-  replace(t);window.scrollTo({top:0,behavior:'instant'});return true;
+  replace(t);scrollToTop();return true;
  }
  function flip(){flipped=!flipped;persist();paint()}
  function copyFEN(){return copyText(tree.at.fen,'FEN скопирован')}
@@ -1769,7 +1828,8 @@ window.loadGameToBoard = function(pgnOrFen) { return Analysis.load(pgnOrFen); };
 
 
 // Главная
-function road(value){
+function road(){
+ const value=ratingInfo(data.mode,'chess').current;
  let level=LEVELS.findLastIndex(x=>x<=value);
  const next=LEVELS[level+1];
  const ratio=next && level>=0 ? (value-LEVELS[level])/(next-LEVELS[level]):0;
@@ -1777,6 +1837,7 @@ function road(value){
  const label=next?`Ещё <b>${next-value} Elo</b> до ${next}`:'<b>2300+ Elo</b>';
  return `<section class="road" aria-label="Путь к FM, цель 2300 FIDE">
  <div class="row"><h2><button type="button" class="inline path-info" data-action="levels" aria-label="Путь к FM, прогресс до 2300 FIDE">${ico('route',18)}Путь к FM ${ico('info',14)}</button></h2><span class="next">${label}</span></div>
+ ${data.platform==='lichess'?`<p class="road-source">Chess.com / FIDE · ${LABELS[data.mode]} · ${value} Elo</p>`:''}
  <div class="levels" role="progressbar" aria-valuemin="0" aria-valuemax="2300" aria-valuenow="${Math.min(2300,value)}" aria-valuetext="${value} Elo${next?', до следующей ступени '+(next-value):', последняя ступень'}" aria-label="Шкала рейтинга">
  <div class="level-track"><div class="level-fill" style="width:${progress}%"></div></div>
  ${LEVELS.map((v,i)=>`<span style="left:${i*100/6}%" class="milestone${v<=value?' done':''}${i===level?' current':''}${i===level+1?' upcoming':''}${i===6?' goal':''}"><i>${i===6?ico('crown',19):v<=value?ico('check',11):''}</i>${v}</span>`).join('')}
@@ -1803,19 +1864,50 @@ function plan(){
  }).join('')}</ul>`:empty('Составь план','Нажми «+», чтобы добавить первую тренировку.','notes')}
  </section>`;
 }
-function home(){
- const {current,diff}=ratingInfo();
- return `<h1 class="sr">Главная</h1><div class="dashboard">
- <article class="card rating" aria-label="Рейтинг и прогресс">
- <div class="segment" role="group" aria-label="Контроль времени">${Object.keys(CONTROLS).map(k=>`<button type="button" data-action="mode" data-id="${k}" aria-pressed="${k===data.mode}">${ico(k)}${LABELS[k]}</button>`).join('')}</div>
+function ratingPanel(){
+ const {current,diff}=ratingInfo(),mode=modeFor();
+ const site=data.platform,label=modeLabel(mode),platform=PLATFORMS[site];
+ return `<div class="segment" role="group" aria-label="Контроль времени">${Object.keys(CONTROLS).map(k=>`<button type="button" data-action="mode" data-id="${k}" aria-pressed="${k===mode}">${ico(k)}${modeLabel(k)}</button>`).join('')}</div>
+ ${current===null?`<div class="chart first-rating" id="chart">
+ <div class="first-mark">${ico('rise',26)}</div>
+ <p>Укажи первый рейтинг Lichess · ${label}</p>
+ ${button('rating','Добавить рейтинг','plus','subtle')}</div>`:`
  <div class="rating-top">
- <button type="button" data-action="rating" class="rating-entry" aria-label="Обновить рейтинг ${LABELS[data.mode]}, сейчас ${current} Elo">
+ <button type="button" data-action="rating" class="rating-entry" aria-label="Обновить рейтинг ${label}, сейчас ${current} Elo">
  <span class="elo-line"><span class="rating-number">${current}</span><span class="unit">Elo</span></span><span class="pencil">${ico('edit',15)}</span></button>
  <span class="delta"><span class="change ${diff<0?'down':''}">${ico(diff<0?'fall':diff===0?'minus':'rise',20)}${signed(diff)}</span><small>за 7 дней</small></span>
  </div>
- <div class="chart" id="chart"></div>
- ${road(current)}</article>
+ <div class="chart" id="chart" aria-label="${platform} · ${label}"></div>`}
+ ${road()}`;
+}
+function home(){
+ return `<h1 class="sr">Главная</h1><div class="dashboard">
+ <article class="card rating" aria-label="Рейтинг и прогресс">
+ <div class="platforms" role="group" aria-label="Платформа" data-site="${data.platform}">${Object.entries(PLATFORMS).map(([k,label])=>`<button type="button" data-action="platform" data-id="${k}" aria-pressed="${data.platform===k}">${label}</button>`).join('')}</div>
+ <div id="rating-panel">${ratingPanel()}</div></article>
  ${tournament()}${plan()}</div>`;
+}
+function watchChart(){
+ drawChart();
+ if('ResizeObserver' in window){
+  chartObserver=new ResizeObserver(drawChart);
+  chartObserver.observe($('#chart'));
+ }
+}
+function changeRatingView(site,mode){
+ if(!inSet(PLATFORMS,site)||!inSet(CONTROLS,mode))return;
+ if(site===data.platform&&mode===modeFor())return;
+ data.platform=site;
+ if(site==='lichess')data.lichessMode=mode;
+ else data.mode=mode;
+ save();
+ if(active!=='home')return;
+ chartObserver?.disconnect();
+ const group=$('.platforms');
+ group.setAttribute('data-site',site);
+ group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===site)));
+ $('#rating-panel').innerHTML=ratingPanel();
+ watchChart();
 }
 let chartObserver;
 function drawChart(){
@@ -1823,6 +1915,7 @@ function drawChart(){
  const W=box.clientWidth,H=box.clientHeight;
  const left=40,right=W-13,top=14,bottom=H-31;
  const {week,current}=ratingInfo(),dates=lastWeek();
+ if(current===null)return;
  const min=week.reduce((m,p)=>Math.min(m,p.value),current);
  const max=week.reduce((m,p)=>Math.max(m,p.value),current);
  const step=[10,20,25,40,50,75,100,125,150,200,250,500,750,1000,1500,2000,2500,5000].find(s=>s>=(max-min)/2)||5000;
@@ -1859,7 +1952,7 @@ function drawChart(){
  box.innerHTML=`<svg class="graph" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" tabindex="0" aria-label="Рейтинг за семь дней. ${points.map(p=>prettyDate(p.date)+' — '+p.value).join(', ')}">
  <defs><linearGradient id="rating-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#10B981" stop-opacity=".34"/><stop offset="1" stop-color="#10B981" stop-opacity=".018"/></linearGradient></defs>
  ${[hi,lo+step,lo].map(v=>`<path d="M${left} ${y(v)}H${right}" stroke="#39404a" stroke-dasharray="3 5" opacity=".84"/><text x="0" y="${y(v)+4}">${v}</text>`).join('')}
- <path d="${line} L${right} ${bottom+3} L${left} ${bottom+3} Z" fill="url(#rating-fill)"/>
+ <path d="${line} L${right} ${bottom+3} L${points[0].x} ${bottom+3} Z" fill="url(#rating-fill)"/>
  <path d="${line}" fill="none" stroke="#19d395" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
  ${dates.map((d,i)=>`<text x="${x(i)}" y="${H-4}" text-anchor="middle"${i===6?' style="fill:#42dfaa;font-weight:700"':''}>${weekday(d).replace(/^./,s=>s.toUpperCase())}</text>`).join('')}
  <g id="chart-dot"><path d="M${last.x} ${last.y}V${bottom+3}" stroke="#2fe4a2" stroke-dasharray="3 4" opacity=".45"/><circle cx="${last.x}" cy="${last.y}" r="10" fill="#10b98138"/><circle cx="${last.x}" cy="${last.y}" r="5.5" fill="#23e3a2" stroke="#1a2928" stroke-width="2"/></g>
@@ -1963,6 +2056,11 @@ function coachView(){
  </div>
  <div class="column"><section class="card">
  <div class="sectionhead"><h2>Настройки и данные</h2></div>
+ <div class="nick-field">
+ <label for="nicknames" class="fieldtitle">Мои ники (через запятую)</label>
+ <input id="nicknames" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ник на Chess.com, ник на Lichess" aria-describedby="nick-help">
+ <p class="small" id="nick-help">По нику в PGN определяются цвет и результат. <span id="nick-saved" role="status">${storageBlocked||writeFailed?'':'Сохранено'}</span></p>
+ </div>
  <p class="sub">Перед сменой устройства, браузера или очисткой его данных сохрани копию дневника.</p>
  <div class="settings">
  ${button('backup','Скачать бэкап (JSON)','download','')}
@@ -1973,7 +2071,7 @@ function coachView(){
  <section class="card install coachbox"><div class="sectionhead"><h2>${ico('phone',20)}Установка на телефон</h2></div>
  <div id="offline-status" class="setup-status">${ico('info',17)}${esc(offlineStatus)}</div>
  ${bundle?`<p class="sub">Скачанный HTML открывается без интернета. Храни его в одной папке и открывай в одном браузере. Хранилище локальных файлов зависит от браузера.</p>
- <details><summary class="link">Как включить установку PWA</summary><ol class="sub"><li>Скачай комплект и распакуй его на HTTPS-хостинге в отдельной папке. В архиве нет данных дневника.</li><li>Открой страницу по HTTPS. Браузер загрузит Service Worker и сохранит приложение для офлайн-запуска.</li><li>Для переноса записей используй JSON-бэкап.</li></ol></details>
+ <details><summary class="link">Как включить установку PWA</summary><ol class="sub"><li>Скачай комплект и распакуй его на HTTPS-хостинге в отдельной папке. При обновлении замени файлы по прежнему адресу. В архиве нет данных дневника.</li><li>Открой страницу по HTTPS. Браузер загрузит Service Worker и сохранит приложение для офлайн-запуска.</li><li>Для переноса записей используй JSON-бэкап.</li></ol></details>
  ${button('pwa','Скачать комплект PWA (ZIP)','download','subtle full')}`:''}
  <p class="sub">В Chrome на Android открой HTTPS-страницу и нажми <b>⋮ → Добавить на главный экран → Установить</b>. Первый запуск выполни с интернетом.</p>
  ${installPrompt?button('install','Установить приложение','phone','subtle full'):''}
@@ -1986,9 +2084,12 @@ function reportText(){
  const lines=['ChessLab: Road to FM','Отчёт за 7 дней · '+prettyDate(start,true)+' — '+prettyDate(end,true)+' '+end.slice(0,4)];
  if(games.some(g=>g.demo)||week.some(day=>data.days[day]?.demo||data.days[day]?.demoChecks?.length)||Object.values(data.history).some(h=>h.at(-1).demo||h.some(pt=>pt.demo&&pt.date>=start&&pt.date<=end)))lines.push('В сводке есть демонстрационные данные.');
  lines.push('','Рейтинг и изменение за неделю');
- for(const k of [data.mode,...Object.keys(CONTROLS).filter(key=>key!==data.mode)]){
-  const r=ratingInfo(k);
-  lines.push(LABELS[k]+' — '+r.current+' Elo ('+signed(r.diff)+')');
+ for(const site of Object.keys(PLATFORMS)){
+  const selected=modeFor(site);
+  for(const k of [selected,...Object.keys(CONTROLS).filter(key=>key!==selected)]){
+   const r=ratingInfo(k,site);
+   if(r.current!==null)lines.push(PLATFORMS[site]+' · '+modeLabel(k,site)+' — '+r.current+' Elo ('+signed(r.diff)+')');
+  }
  }
  lines.push('','Партии за неделю — '+s.total,'Победы — '+s.win+', ничьи — '+s.draw+', поражения — '+s.loss+'.'+(s.total?' Винрейт — '+s.rate+'%.':''));
  for(const [key,label] of Object.entries(CONTROLS)){
@@ -2039,7 +2140,8 @@ async function importBackup(file){
  try{
   const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
   if(!validDiary(parsed)||!Analysis.validateSnapshot(parsed.analysis))throw new Error('format');
-  openSheet('Восстановить дневник?',`<p>В копии ${gameText(parsed.games.length)}. Рейтинг ${LABELS[parsed.mode]} — ${parsed.history[parsed.mode].at(-1).value} Elo.</p><p class="sub">Текущие партии, рейтинги, категории, план, турнир и заметки будут заменены данными из файла.</p>`,{
+  withPreferences(parsed);
+  openSheet('Восстановить дневник?',`<p>В копии ${gameText(parsed.games.length)}. Рейтинг Chess.com / FIDE · ${LABELS[parsed.mode]} — ${parsed.history[parsed.mode].at(-1).value} Elo.</p><p class="sub">Текущие партии, рейтинги, категории, план, турнир, ники и заметки будут заменены данными из файла.</p>`,{
    ok:'Восстановить',submit:()=>{
     try{localStorage.setItem(KEY,JSON.stringify(parsed))}catch{return 'Не хватает места или браузер запретил запись. Дневник не изменён.'}
     data=parsed;storageBlocked=false;writeFailed=false;warn('');
@@ -2054,13 +2156,10 @@ function render(animate=false){
  header();navigation();
  const pages={home,games:gamesView,errors:errorsView,coach:coachView,board:Analysis.view};
  root.innerHTML=pages[active]();
- if(active==='home'){
-  drawChart();
-  if('ResizeObserver' in window){chartObserver=new ResizeObserver(drawChart);chartObserver.observe($('#chart'))}
- }
+ if(active==='home')watchChart();
  if(active==='board')Analysis.afterRender();
- if(active==='coach')$('#notes').value=data.notes;
- if(animate){root.classList.remove('enter');void root.offsetHeight;root.classList.add('enter')}
+ if(active==='coach'){$('#notes').value=data.notes;$('#nicknames').value=data.nicknames}
+ if(animate)root.querySelector('.dashboard,.lab,.stack')?.classList.add('enter');
 }
 // Нижние листы редактирования
 function openSheet(title,html,config={}){
@@ -2073,14 +2172,18 @@ function openSheet(title,html,config={}){
  <p class="formerror" role="alert" id="formerror" hidden></p>
  <div class="sheet-actions">${cancel?button('close','Отмена','','secondary'):''}<button type="submit" class="btn ${danger?'destructive':'primary'}">${esc(ok)}</button></div>
  </div></form>`;
- if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+ if(!sheet.open)sheet.showModal();
+ if(sheet.scrollTo)sheet.scrollTo({top:0,behavior:'instant'});else sheet.scrollTop=0;
  if(focus){
   const field=$(focus);field.focus({preventScroll:true});if(field.select)field.select();
  }
 }
 function closeSheet(){
  modalSubmit=null;modalAction=null;
- sheet.close();$('#sheet-inner').replaceChildren();
+ sheet.close();
+ const clear=()=>{if(!sheet.open)$('#sheet-inner').replaceChildren()};
+ if(globalThis.CSS?.supports('transition-behavior','allow-discrete'))setTimeout(clear,210);
+ else clear();
  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
  returnFocus=null;
 }
@@ -2099,25 +2202,25 @@ function choice(name,title,map,value){
  <div class="segment" style="--n:${Object.keys(map).length}">${Object.entries(map).map(([k,v])=>`<button type="button" data-action="choice" data-id="${k}" aria-pressed="${k===value}">${v}</button>`).join('')}</div></fieldset>`;
 }
 function levelsInfo(){
- const {current}=ratingInfo(),target=LEVELS.find(v=>v>current);
+ const {current}=ratingInfo(data.mode,'chess'),target=LEVELS.find(v=>v>current);
  const start=LEVELS.filter(v=>v<=current).at(-1)||0;
  const percent=target?Math.floor(100*(current-start)/(target-start)):100;
  openSheet('Путь к FM',`<div class="row"><h2>${LABELS[data.mode]} · ${current} Elo</h2><strong class="accent">${percent}%</strong></div>
  <div class="bar" style="--c:var(--mint)"><i style="width:${percent}%"></i></div>
  <p>${target?'На отрезке от '+start+' до '+target+' осталось набрать '+(target-current)+' Elo.':'Все ступени этой шкалы пройдены.'}</p>
- <p class="sub">Последняя ступень — 2300 FIDE. Рейтинги онлайн и классический рейтинг FIDE отслеживаются отдельно. Шкала отражает твой прогресс и не подтверждает получение звания.</p>`,{ok:'Понятно',cancel:false});
+ <p class="sub">Для шкалы используется выбранный контроль Chess.com / FIDE. Рейтинги Lichess ведутся отдельно. Последняя ступень — 2300 FIDE. Шкала отражает твой прогресс и не подтверждает получение звания.</p>`,{ok:'Понятно',cancel:false});
 }
 function openRating(){
- const mode=data.mode,{current}=ratingInfo();
- openSheet('Рейтинг · '+LABELS[mode],`<label class="fieldtitle" for="new-rating">Новое значение Elo</label>
+ const site=data.platform,mode=modeFor(),{current}=ratingInfo();
+ openSheet('Рейтинг · '+modeLabel(mode),`<label class="fieldtitle" for="new-rating">Новое значение Elo</label>
  <div class="stepper">${iconBtn('decrease','Уменьшить на 1','minus','soft')}
- <input name="value" id="new-rating" type="number" inputmode="numeric" min="1" max="9999" step="1" required value="${current}">${iconBtn('increase','Увеличить на 1','plus','soft')}</div>
- <p class="sub">Каждое сохранение добавляет точку на график ${LABELS[mode]}.</p>`,{
+ <input name="value" id="new-rating" type="number" inputmode="numeric" min="1" max="9999" step="1" required value="${current??''}" placeholder="Elo">${iconBtn('increase','Увеличить на 1','plus','soft')}</div>
+ <p class="sub">Каждое сохранение добавляет точку на график ${PLATFORMS[site]} · ${modeLabel(mode,site)}.</p>`,{
   focus:'#new-rating',ok:'Обновить',
   action:a=>{const f=$('#new-rating');if(a==='increase')f.stepUp();if(a==='decrease')f.stepDown()},
   submit:form=>{
    const value=Number(form.get('value'));if(!Number.isInteger(value)||value<1||value>9999)return 'Введи целое число от 1 до 9999.';
-   data.history[mode].push({date:today(),value});finished('Рейтинг обновлён');
+   ratingsFor(site)[mode].push({date:today(),value});finished('Рейтинг обновлён');
   }
  });
 }
@@ -2149,9 +2252,94 @@ function streakInfo(){
  ${Object.values(data.days).some(v=>v.demo||v.demoChecks?.length)?'<p class="small">В серии есть демо-отметки. Их можно убрать на вкладке «Тренеру».</p>':''}`,{ok:'Понятно',cancel:false});
 }
 
+// Читаем заголовок первой партии. Ходы, комментарии и варианты не трогаем.
+function gameHeaders(text){
+ const tags=Object.create(null);
+ const pair=/\s*(?:%[^\r\n]*[\r\n]+\s*)*\[\s*([A-Za-z0-9_]+)\s+"((?:[^"\\\r\n]|\\.)*)"\s*\]/y;
+ let match;
+ while((match=pair.exec(text))){
+  const key=match[1].toLowerCase();
+  if(key==='event'&&own(tags,key))break;
+  const value=match[2].replace(/\\(["\\])/g,'$1').trim();
+  if(value&&value!=='?'&&value!=='-')tags[key]=value;
+ }
+ return tags;
+}
+function ecoOpening(url){
+ const part=url.split(/[?#]/,1)[0].split('/').filter(Boolean).at(-1)||'';
+ let name=part;
+ try{name=decodeURIComponent(part)}catch{}
+ return name.replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function gamePrefill(text,nicknames=data.nicknames){
+ const tags=gameHeaders(text),values={};
+ if(/^\d{4}\.\d{2}\.\d{2}$/.test(tags.date)){
+  const date=tags.date.replaceAll('.','-');
+  if(goodDate(date))values.date=date;
+ }
+ // Сначала идёт основное время в секундах. Прибавка за ход на выбор не влияет.
+ const firstPeriod=(tags.timecontrol||'').split(':',1)[0].trim();
+ const time=/^(?:\d+\/)?(\d+)(?:\s*\+\s*\d+(?:\.\d+)?)?$/.exec(firstPeriod);
+ if(time){
+  const seconds=Number(time[1]);
+  if(Number.isSafeInteger(seconds))values.control=seconds<180?'blitz':seconds<1800?'rapid':'classic';
+ }
+ const aliases=new Set(nicknames.split(',').map(n=>n.trim().toLowerCase()).filter(Boolean));
+ const white=aliases.has(tags.white?.toLowerCase()),black=aliases.has(tags.black?.toLowerCase());
+ if(white!==black){
+  values.color=white?'white':'black';
+  if(tags.result==='1/2-1/2'||tags.result==='½-½')values.result='draw';
+  else if(tags.result==='1-0'||tags.result==='0-1')values.result=(tags.result==='1-0')===white?'win':'loss';
+ }
+ const opening=tags.opening||ecoOpening(tags.ecourl||'');
+ if(opening)values.opening=opening;
+ return values;
+}
+function selectValue(input,value){
+ input.value=value;
+ if(input.type==='hidden'){
+  input.closest('fieldset').querySelectorAll('[data-action=choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===value)));
+ }
+}
+function connectPrefill(pgn){
+ let last=gamePrefill(pgn.value),auto=new Map();
+ const hint=$('#pgn-status');
+ function sync(){
+  if(!pgn.form)return;
+  const values=gamePrefill(pgn.value);
+  const fields=pgn.form.elements;
+  let changed=false;
+  for(const key of ['date','control','color','result','opening']){
+   // Правка ходов при неизменных заголовках сохраняет ручные исправления.
+   if(values[key]===last[key])continue;
+   const input=fields.namedItem(key),prev=auto.get(key);
+   if(!input)continue;
+   if(own(values,key)){
+    const original=prev&&input.value===prev.value?prev.original:input.value;
+    selectValue(input,values[key]);
+    auto.set(key,{original,value:input.value});
+    changed=true;
+   }else if(prev){
+    if(input.value===prev.value)selectValue(input,prev.original);
+    auto.delete(key);
+    changed=true;
+   }
+  }
+  last=values;
+  if(!changed)return;
+  const parts=[values.date?prettyDate(values.date):'',CONTROLS[values.control],COLORS[values.color],RESULTS[values.result],values.opening].filter(Boolean);
+  hint.textContent=parts.length?'Из PGN · '+parts.join(' · '):'';
+  hint.hidden=!parts.length;
+ }
+ pgn.addEventListener('input',sync);
+ // Вставка обновляет textarea после события paste. Повторный input идемпотентен.
+ pgn.addEventListener('paste',()=>setTimeout(sync,0));
+ pgn.form?.addEventListener('input',e=>{if(e.target!==pgn&&['date','control','opening'].includes(e.target.name))hint.hidden=true});
+ pgn.form?.addEventListener('click',e=>{if(e.target.closest('[data-action=choice]'))hint.hidden=true});
+}
 function editGame(id){
  const prev=data.games.find(g=>g.id===id);
- const g=prev||{date:today(),control:data.mode,color:'white',result:'win',opening:'',tags:[],note:'',pgn:''};
+ const g=prev||{date:today(),control:modeFor(),color:'white',result:'win',opening:'',tags:[],note:'',pgn:''};
  const selected=new Set(g.tags.map(t=>t.id));
  const archived=g.tags.filter(t=>!data.categories.some(activeTag=>activeTag.id===t.id));
  const choices=[...data.categories,...archived];
@@ -2163,7 +2351,8 @@ function editGame(id){
  ${choice('color','Цвет',COLORS,g.color)}${choice('result','Результат',RESULTS,g.result)}
  ${inputField('opening','Дебют',g.opening,'maxlength="150" placeholder="Например, Сицилианская защита"')}
  <fieldset><legend>Теги партии</legend><div class="tagselect">${tags||'<p class="sub">Создай категории на вкладке «Ошибки».</p>'}</div></fieldset>
- <label class="field"><span>PGN <small>· ходы партии</small></span><textarea class="pgn" rows="4" name="pgn" spellcheck="false" autocapitalize="off" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea></label>
+ <label class="field"><span>PGN <small>· автозаполнение по заголовкам</small></span><textarea class="pgn" rows="4" name="pgn" spellcheck="false" autocapitalize="off" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea></label>
+ <p class="small pgn-status" id="pgn-status" role="status" hidden></p>
  <label class="field"><span>Короткий вывод</span><textarea name="note" rows="3" maxlength="1400" placeholder="Какой момент решил партию?"></textarea></label>
  ${prev?.demo?'<p class="small">После сохранения партия станет личной записью и останется при очистке примеров.</p>':''}`,{
   ok:prev?'Сохранить':'Добавить',
@@ -2181,7 +2370,9 @@ function editGame(id){
    finished(prev?'Изменения сохранены':'Партия добавлена');
   }
  });
- $('#form [name=pgn]').value=g.pgn;$('#form [name=note]').value=g.note;
+ const pgn=$('#form [name=pgn]');
+ pgn.value=g.pgn;$('#form [name=note]').value=g.note;
+ connectPrefill(pgn);
 }
 function editTag(id){
  const prev=data.categories.find(t=>t.id===id);
@@ -2243,7 +2434,8 @@ function downloadBundle(){
 }
 const actions={
  ...Analysis.commands,
- fullscreen,levels:levelsInfo,streak:streakInfo,mode:id=>{if(data.mode!==id){data.mode=id;save();render()}},rating:openRating,
+ fullscreen,levels:levelsInfo,streak:streakInfo,rating:openRating,
+ platform:id=>changeRatingView(id,modeFor(id)),mode:id=>changeRatingView(data.platform,id),
  tournament:openTournament,addTask,check:id=>taskChange(id),
  deleteTask:id=>{
   const task=data.tasks.find(t=>t.id===id);
@@ -2272,8 +2464,7 @@ document.addEventListener('click',e=>{
  if(sheet.contains(btn)){
   if(action==='close')closeSheet();
   else if(action==='choice'){
-   btn.closest('fieldset').querySelector('input').value=id;
-   btn.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   selectValue(btn.closest('fieldset').querySelector('input'),id);
   }else modalAction?.(action,id,btn);
  }else if(own(actions,action))actions[action](id);
 });
@@ -2287,9 +2478,10 @@ document.addEventListener('change',e=>{
  }
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='notes'){
-  data.notes=e.target.value;
-  $('#saved').textContent=save()?'Сохранено':'В памяти';
+ const key=e.target.id;
+ if(key==='notes'||key==='nicknames'){
+  data[key]=e.target.value;
+  $(key==='notes'?'#saved':'#nick-saved').textContent=save()?'Сохранено':'В памяти';
  }
  if(e.target.id==='emoji'||e.target.id==='tag-color')updateSwatches(e.target);
 });
@@ -2308,15 +2500,15 @@ window.addEventListener('storage',e=>{
  if(e.key!==KEY||!e.newValue||writeFailed||storageBlocked)return;
  try{
   const d=JSON.parse(e.newValue);if(!validDiary(d))return;
-  if(sheet.open||document.activeElement?.id==='notes'){
+  if(sheet.open||['notes','nicknames'].includes(document.activeElement?.id)){
    warn('В другой вкладке есть изменения. Чтобы не затереть их, закрой форму и обнови страницу перед продолжением.');return;
   }
-  data=d;render();
+  data=withPreferences(d);render();
  }catch{}
 });
 window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault();installPrompt=e;
- if(active==='coach'&&document.activeElement?.id!=='notes')render();
+ if(active==='coach'&&!['notes','nicknames'].includes(document.activeElement?.id))render();
 });
 window.addEventListener('appinstalled',()=>{installPrompt=null;toast('ChessLab установлен');if(active==='coach')render()});
 function setOffline(msg){
@@ -2341,6 +2533,13 @@ async function configurePWA(){
  }
  try{
   const registration=await navigator.serviceWorker.register('./chesslab-sw.js',{scope:'./',updateViaCache:'none'});
+  // При возврате из фона проверяем новую версию без сброса локальных записей.
+  let checkedAt=Date.now();
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden||!navigator.onLine||Date.now()-checkedAt<60000)return;
+   checkedAt=Date.now();
+   registration.update().catch(()=>{});
+  });
   const worker=registration.installing||registration.waiting;
   if(worker)worker.addEventListener('statechange',()=>{
    if(worker.state==='redundant'&&!registration.active)setOffline('Кэш не создан. Проверь соединение и перезагрузи страницу.');
@@ -2349,7 +2548,16 @@ async function configurePWA(){
   const connectRules=()=>{
    if(navigator.serviceWorker.controller)Analysis.useCDN();
   };
-  navigator.serviceWorker.addEventListener('controllerchange',connectRules);
+  let controlled=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(controlled){
+    const editing=sheet.open||writeFailed||storageBlocked||active==='board'||['notes','nicknames'].includes(document.activeElement?.id);
+    if(!editing&&!document.hidden){location.reload();return}
+    toast('Обновление готово. Открой приложение заново, когда закончишь работу.');
+   }
+   controlled=true;
+   connectRules();
+  });
   connectRules();
   setOffline('Готово к работе без сети');
  }catch{

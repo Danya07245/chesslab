@@ -2,7 +2,8 @@
 'use strict';
 const BASE=self.registration.scope;
 const PREFIX='chesslab:'+BASE+':';
-const CACHE=PREFIX+'7772ce67a86c3d19';
+const CACHE_VERSION='v2';
+const CACHE=PREFIX+CACHE_VERSION+':0bc9fdc6a85030c1';
 const ENTRY=new URL('index.html',BASE).href;
 const FILES=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>new URL(path,BASE).href);
 const MODULE='https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.4.0/chess.min.js';
